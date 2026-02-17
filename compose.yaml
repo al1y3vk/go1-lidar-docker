@@ -1,0 +1,25 @@
+services:
+  slamware:
+    build: .
+    image: slamware-ros-melodic
+    container_name: slamware_dev
+    privileged: true
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+    devices:
+      - "/dev:/dev"
+    restart: unless-stopped
+    # Default CMD: roslaunch slamware_ros_sdk slamware_ros_sdk_server_node.launch
+    # Override for interactive use: docker exec -it slamware_dev bash
+
+  ros1_bridge:
+    build:
+      context: ./ros1_bridge
+    image: ros1-bridge
+    container_name: ros1_bridge
+    network_mode: host
+    environment:
+      - ROS_MASTER_URI=http://localhost:11311
+    restart: unless-stopped
+    # Waits for ROS1 master automatically, then starts dynamic_bridge
